@@ -101,8 +101,14 @@ func runConfig(cmd *cobra.Command, args []string) error {
 		_, _ = fmt.Fprintf(out, "  %-10s (%s) %s\n", inst.Name, label, status)
 	}
 	if !cfg.Enabled() {
-		_, _ = fmt.Fprintln(out, "\nNo forge credentials configured. Create the file above with per-forge")
-		_, _ = fmt.Fprintln(out, "tokens, or set the FORGIT_*_TOKEN environment variables. Example:")
+		_, _ = fmt.Fprintln(
+			out,
+			"\nNo forge credentials configured. Create the file above with per-forge",
+		)
+		_, _ = fmt.Fprintln(
+			out,
+			"tokens, or set the FORGIT_*_TOKEN environment variables. Example:",
+		)
 		_, _ = fmt.Fprintln(out)
 		_, _ = fmt.Fprint(out, sampleConfig)
 	}
@@ -117,7 +123,11 @@ func warnUnusedSourceHutUsername(w io.Writer, cfg operations.Config) {
 	if cfg.SourceHut.Username == "" {
 		return
 	}
-	_, _ = fmt.Fprintf(w, "note: sourcehut: username is no longer needed — the GraphQL API resolves your account from the token. Remove it from [sourcehut] or unset %s.\n", operations.EnvSourceHutUsername)
+	_, _ = fmt.Fprintf(
+		w,
+		"note: sourcehut: username is no longer needed — the GraphQL API resolves your account from the token. Remove it from [sourcehut] or unset %s.\n",
+		operations.EnvSourceHutUsername,
+	)
 }
 
 // configFlag returns the value of the global --config flag. During real cobra
@@ -145,7 +155,10 @@ func loadConfig(cmd *cobra.Command) (operations.Config, error) {
 		return cfg, err
 	}
 	if !cfg.Enabled() {
-		return cfg, fmt.Errorf("no forge credentials configured: create %s with per-forge tokens or set the FORGIT_*_TOKEN environment variables (run 'forgit config' to see the resolved path)", path)
+		return cfg, fmt.Errorf(
+			"no forge credentials configured: create %s with per-forge tokens or set the FORGIT_*_TOKEN environment variables (run 'forgit config' to see the resolved path)",
+			path,
+		)
 	}
 	return cfg, nil
 }

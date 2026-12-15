@@ -32,7 +32,8 @@ var issueListCmd = &cobra.Command{
 func init() {
 	issueListCmd.Flags().String("state", "open", "filter by state: open, closed, all")
 	issueListCmd.Flags().String("repo", "", "narrow the listing to a specific owner/name")
-	issueListCmd.Flags().String("instance", "", "narrow the listing to a specific configured instance")
+	issueListCmd.Flags().
+		String("instance", "", "narrow the listing to a specific configured instance")
 }
 
 func runIssueList(cmd *cobra.Command, args []string) error {
@@ -152,7 +153,14 @@ func renderIssueDetail(out io.Writer, is operations.IssueDetail) {
 		return
 	}
 	_, _ = fmt.Fprintf(out, "%s\n", is.Title)
-	_, _ = fmt.Fprintf(out, "%s #%d  %s  %s\n", is.URL, is.Number, is.State, strings.ToLower(is.Forge))
+	_, _ = fmt.Fprintf(
+		out,
+		"%s #%d  %s  %s\n",
+		is.URL,
+		is.Number,
+		is.State,
+		strings.ToLower(is.Forge),
+	)
 	if is.Author != "" {
 		_, _ = fmt.Fprintf(out, "author: %s\n", is.Author)
 	}
@@ -178,7 +186,8 @@ var issueCreateCmd = &cobra.Command{
 func init() {
 	registerTargetFlags(issueCreateCmd)
 	issueCreateCmd.Flags().String("body", "", "issue body; use - to read from stdin")
-	issueCreateCmd.Flags().StringSlice("labels", nil, "label names to apply (forges that ignore labels do so silently)")
+	issueCreateCmd.Flags().
+		StringSlice("labels", nil, "label names to apply (forges that ignore labels do so silently)")
 }
 
 func runIssueCreate(cmd *cobra.Command, args []string) error {

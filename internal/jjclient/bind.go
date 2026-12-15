@@ -55,7 +55,9 @@ func Bind(local *Repo, cfg operations.Config, opts BindOptions) (BindResult, err
 	}
 
 	if local == nil {
-		return BindResult{}, fmt.Errorf("no local repository: run inside a clone, or pass --repo owner/name")
+		return BindResult{}, fmt.Errorf(
+			"no local repository: run inside a clone, or pass --repo owner/name",
+		)
 	}
 
 	remotes, err := local.Remotes()
@@ -63,7 +65,10 @@ func Bind(local *Repo, cfg operations.Config, opts BindOptions) (BindResult, err
 		return BindResult{}, err
 	}
 	if len(remotes) == 0 {
-		return BindResult{}, fmt.Errorf("no git remotes configured in %s; add one or pass --repo owner/name with --instance", local.Root())
+		return BindResult{}, fmt.Errorf(
+			"no git remotes configured in %s; add one or pass --repo owner/name with --instance",
+			local.Root(),
+		)
 	}
 
 	ordered := orderRemotes(remotes)
@@ -84,8 +89,14 @@ func Bind(local *Repo, cfg operations.Config, opts BindOptions) (BindResult, err
 				continue
 			}
 			return BindResult{
-				Bound: BoundRepo{Instance: inst.Name, Forge: inst.Type, Owner: owner, Name: name, Remote: rem.Name},
-				Auth:  authFor(inst, raw),
+				Bound: BoundRepo{
+					Instance: inst.Name,
+					Forge:    inst.Type,
+					Owner:    owner,
+					Name:     name,
+					Remote:   rem.Name,
+				},
+				Auth: authFor(inst, raw),
 			}, nil
 		}
 	}
@@ -99,16 +110,28 @@ type CandidateHost struct {
 	Forge string
 }
 
-func explainNoMatch(remotes []Remote, hosts []CandidateHost, instances []operations.Instance) error {
+func explainNoMatch(
+	remotes []Remote,
+	hosts []CandidateHost,
+	instances []operations.Instance,
+) error {
 	if len(hosts) > 0 {
 		h := hosts[0]
-		return fmt.Errorf("remote points at %s (%s) but its URL did not contain a repository path; pass --repo owner/name (and --instance %s) to name it explicitly", h.Host, h.Forge, instanceOfType(instances, h.Forge))
+		return fmt.Errorf(
+			"remote points at %s (%s) but its URL did not contain a repository path; pass --repo owner/name (and --instance %s) to name it explicitly",
+			h.Host,
+			h.Forge,
+			instanceOfType(instances, h.Forge),
+		)
 	}
 	names := make([]string, 0, len(remotes))
 	for _, r := range remotes {
 		names = append(names, fmt.Sprintf("%s=%s", r.Name, r.URL()))
 	}
-	return fmt.Errorf("no configured forge matches any remote (%s); configure the forge instance, or pass --repo owner/name with --instance", strings.Join(names, ", "))
+	return fmt.Errorf(
+		"no configured forge matches any remote (%s); configure the forge instance, or pass --repo owner/name with --instance",
+		strings.Join(names, ", "),
+	)
 }
 
 func instanceOfType(instances []operations.Instance, forge string) string {
@@ -120,14 +143,21 @@ func instanceOfType(instances []operations.Instance, forge string) string {
 	return forge
 }
 
-func selectInstance(instances []operations.Instance, want, repo string) (operations.Instance, error) {
+func selectInstance(
+	instances []operations.Instance,
+	want, repo string,
+) (operations.Instance, error) {
 	if want != "" {
 		for _, i := range instances {
 			if i.Name == want {
 				return i, nil
 			}
 		}
-		return operations.Instance{}, fmt.Errorf("no configured instance named %q (configured: %s)", want, instanceNames(instances))
+		return operations.Instance{}, fmt.Errorf(
+			"no configured instance named %q (configured: %s)",
+			want,
+			instanceNames(instances),
+		)
 	}
 	if len(instances) == 1 {
 		return instances[0], nil
@@ -140,7 +170,10 @@ func selectInstance(instances []operations.Instance, want, repo string) (operati
 			return i, nil
 		}
 	}
-	return operations.Instance{}, fmt.Errorf("several forges are configured (%s); pass --instance to choose one", instanceNames(instances))
+	return operations.Instance{}, fmt.Errorf(
+		"several forges are configured (%s); pass --instance to choose one",
+		instanceNames(instances),
+	)
 }
 
 func instanceNames(instances []operations.Instance) string {

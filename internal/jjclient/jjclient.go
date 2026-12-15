@@ -148,7 +148,13 @@ func (r *Repo) ResolveRev(rev string) (string, error) {
 
 // CommitObject loads a commit by hash.
 func (r *Repo) CommitObject(hash string) (*Commit, error) {
-	out, err := r.jj("log", "-r", hash, "-T", "{commit_id} {author_name} {author_email} {commit_description}")
+	out, err := r.jj(
+		"log",
+		"-r",
+		hash,
+		"-T",
+		"{commit_id} {author_name} {author_email} {commit_description}",
+	)
 	if err != nil {
 		return nil, fmt.Errorf("loading commit %s: %w", shortHash(hash), err)
 	}
@@ -221,7 +227,10 @@ func (r *Repo) resolveHead(_ string, spec operations.FetchSpec) (string, error) 
 		if _, err := r.jj("log", "-r", spec.HeadSHA); err == nil {
 			return spec.HeadSHA, nil
 		}
-		return "", fmt.Errorf("head commit %s for this pull request is not in the local repository; the branch may have been deleted or force-pushed", shortString(spec.HeadSHA))
+		return "", fmt.Errorf(
+			"head commit %s for this pull request is not in the local repository; the branch may have been deleted or force-pushed",
+			shortString(spec.HeadSHA),
+		)
 	}
 	// Use the fetched ref directly.
 	ref := spec.Refspecs[len(spec.Refspecs)-1]
@@ -281,7 +290,13 @@ type LogEntry struct {
 
 // Log returns up to limit commits reachable from HEAD, newest first.
 func (r *Repo) Log(limit int, path string) ([]LogEntry, error) {
-	args := []string{"log", "-r", "@", "-T", "{commit_id} {author_name} {author_email} {commit_description}"}
+	args := []string{
+		"log",
+		"-r",
+		"@",
+		"-T",
+		"{commit_id} {author_name} {author_email} {commit_description}",
+	}
 	if limit > 0 {
 		args = append(args, "-n", fmt.Sprintf("%d", limit))
 	}
@@ -380,7 +395,11 @@ func (r *Repo) jj(args ...string) (string, error) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("jj %s: %s", strings.Join(args, " "), strings.TrimSpace(stderr.String()))
+		return "", fmt.Errorf(
+			"jj %s: %s",
+			strings.Join(args, " "),
+			strings.TrimSpace(stderr.String()),
+		)
 	}
 	return stdout.String(), nil
 }

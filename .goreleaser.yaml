@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
-
+---
 version: 2
 
 project_name: forgit
@@ -128,7 +128,7 @@ homebrew_casks:
 scoops:
   - name: forgit
     homepage: "https://github.com/Pratyay360/forgit"
-    description: "A simple git helper"
+    description: "A simple git helper for multiple git forges"
     license: Apache-2.0
     commit_msg_template: "Scoop update for {{ .ProjectName }} version {{ .Tag }}"
     skip_upload: false
@@ -143,9 +143,10 @@ winget:
     publisher: Pratyay360
     publisher_url: "https://github.com/Pratyay360"
     publisher_support_url: "https://github.com/Pratyay360/forgit/issues"
+    privacy_url: "https://pratyay360.github.io/guides/forgit/privacy/"
     package_identifier: Pratyay360.forgit
-    short_description: "A simple git helper"
-    description: "A unified CLI for your git forges"
+    short_description: "A simple git helper for multiple git forges"
+    description: "A unified CLI for multiple git forges"
     license: Apache-2.0
     homepage: "https://github.com/Pratyay360/forgit"
     commit_msg_template: "{{ .PackageIdentifier }}: {{ .Tag }}"

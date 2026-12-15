@@ -83,7 +83,12 @@ func (c *Client) GetPR(ctx context.Context, repo string, number int) (operations
 // patches by email or over the git push-email interface, so the caller supplies
 // the pushed state and forgit records the resulting patchset.
 func (c *Client) CreatePR(ctx context.Context, in operations.PRInput) (operations.PRDetail, error) {
-	return operations.PRDetail{}, fmt.Errorf("%w: sourcehut patchsets are created by sending patches to the list (git push-email), not through the API; see https://git.sr.ht/~%s/%s", operations.ErrNotSupported, "you", in.Repo)
+	return operations.PRDetail{}, fmt.Errorf(
+		"%w: sourcehut patchsets are created by sending patches to the list (git push-email), not through the API; see https://git.sr.ht/~%s/%s",
+		operations.ErrNotSupported,
+		"you",
+		in.Repo,
+	)
 }
 
 // CommentPR adds a comment to a patchset.
@@ -155,15 +160,26 @@ func (c *Client) patchsetThread(ctx context.Context, repo string, number int) (i
 // reviewer actions, so the patchset is deleted instead, which is the only way
 // to withdraw one from review.
 func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
-	return fmt.Errorf("%w: sourcehut has no way to close a patchset; delete it from the web interface, or pass --force semantics by deleting the patchset directly", operations.ErrNotSupported)
+	return fmt.Errorf(
+		"%w: sourcehut has no way to close a patchset; delete it from the web interface, or pass --force semantics by deleting the patchset directly",
+		operations.ErrNotSupported,
+	)
 }
 
 // MergePR merges a patchset.
 //
 // SourceHut has no merge button: patches are applied by a maintainer with
 // git-am or the series-merge helper on the repository itself.
-func (c *Client) MergePR(ctx context.Context, repo string, number int, opts operations.MergeOptions) error {
-	return fmt.Errorf("%w: sourcehut has no merge API; patches are applied by maintainers using git-am or series-merge", operations.ErrNotSupported)
+func (c *Client) MergePR(
+	ctx context.Context,
+	repo string,
+	number int,
+	opts operations.MergeOptions,
+) error {
+	return fmt.Errorf(
+		"%w: sourcehut has no merge API; patches are applied by maintainers using git-am or series-merge",
+		operations.ErrNotSupported,
+	)
 }
 
 // PRDiff returns the diff of a patchset.
@@ -174,7 +190,10 @@ func (c *Client) MergePR(ctx context.Context, repo string, number int, opts oper
 func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, error) {
 	return "", fmt.Errorf(
 		"%w: sourcehut does not expose a patchset diff through the API; fetch the series from git.sr.ht and diff it locally, or view the patchset at https://lists.sr.ht/~%s/%s",
-		operations.ErrNotSupported, "you", repo)
+		operations.ErrNotSupported,
+		"you",
+		repo,
+	)
 }
 
 // FetchSpec returns how to fetch a patchset's branch locally.
@@ -182,17 +201,26 @@ func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, e
 // SourceHut has no pull request ref namespace. A patchset is a mail series
 // whose commits a maintainer applies to a branch, so there is no single ref
 // that stands in for the review. The caller must name the branch to fetch.
-func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operations.FetchSpec, error) {
+func (c *Client) FetchSpec(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.FetchSpec, error) {
 	if _, err := c.GetPR(ctx, repo, number); err != nil {
 		return operations.FetchSpec{}, err
 	}
 	return operations.FetchSpec{}, fmt.Errorf(
 		"%w: sourcehut patchsets are mail series rather than review refs, so there is no ref to fetch; fetch the branch the series targets (git fetch origin <branch>) and apply it with git am",
-		operations.ErrNotSupported)
+		operations.ErrNotSupported,
+	)
 }
 
 // GetIssue returns a single ticket in full.
-func (c *Client) GetIssue(ctx context.Context, repo string, number int) (operations.IssueDetail, error) {
+func (c *Client) GetIssue(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.IssueDetail, error) {
 	t, err := c.ticket(ctx, repo, number)
 	if err != nil {
 		return operations.IssueDetail{}, err
@@ -235,7 +263,11 @@ const ticketQuery = `query($name: String!) {
 }`
 
 // ticket fetches one ticket from a tracker by id.
-func (c *Client) ticket(ctx context.Context, trackerName string, number int) (*ticketDetail, error) {
+func (c *Client) ticket(
+	ctx context.Context,
+	trackerName string,
+	number int,
+) (*ticketDetail, error) {
 	var resp struct {
 		Me struct {
 			Tracker struct {
@@ -284,7 +316,10 @@ func (c *Client) issueDetail(repo string, t *ticketDetail) operations.IssueDetai
 }
 
 // CreateIssue opens a new ticket on a tracker.
-func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (operations.IssueDetail, error) {
+func (c *Client) CreateIssue(
+	ctx context.Context,
+	in operations.IssueInput,
+) (operations.IssueDetail, error) {
 	var resp struct {
 		CreateIssue struct {
 			ID    int64  `json:"id"`
@@ -305,7 +340,9 @@ func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (ope
 		return operations.IssueDetail{}, fmt.Errorf("creating ticket: %w", err)
 	}
 	if resp.CreateIssue.ID == 0 {
-		return operations.IssueDetail{}, fmt.Errorf("creating ticket: the forge did not return a ticket id")
+		return operations.IssueDetail{}, fmt.Errorf(
+			"creating ticket: the forge did not return a ticket id",
+		)
 	}
 	return operations.IssueDetail{
 		Forge:    c.forgeLabelOrDefault(),

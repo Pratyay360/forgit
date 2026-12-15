@@ -126,7 +126,10 @@ func (c *Client) CreateRepo(ctx context.Context, in operations.RepoInput) (opera
 }
 
 // RenameRepo renames a repository. fullName is owner/name.
-func (c *Client) RenameRepo(ctx context.Context, fullName, newName string) (operations.Repo, error) {
+func (c *Client) RenameRepo(
+	ctx context.Context,
+	fullName, newName string,
+) (operations.Repo, error) {
 	owner, name, ok := splitFullName(fullName)
 	if !ok {
 		return operations.Repo{}, fmt.Errorf("invalid repository name %q", fullName)
@@ -157,7 +160,11 @@ func (c *Client) DeleteRepo(ctx context.Context, fullName string) error {
 }
 
 // SetVisibility changes whether a repository is private. fullName is owner/name.
-func (c *Client) SetVisibility(ctx context.Context, fullName string, private bool) (operations.Repo, error) {
+func (c *Client) SetVisibility(
+	ctx context.Context,
+	fullName string,
+	private bool,
+) (operations.Repo, error) {
 	owner, name, ok := splitFullName(fullName)
 	if !ok {
 		return operations.Repo{}, fmt.Errorf("invalid repository name %q", fullName)
@@ -239,7 +246,10 @@ func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Ru
 // definitions, in precedence order.
 var workflowDirs = []string{".forgejo/workflows", ".github/workflows"}
 
-func (c *Client) ListWorkflows(ctx context.Context, fullName string) ([]operations.Workflow, error) {
+func (c *Client) ListWorkflows(
+	ctx context.Context,
+	fullName string,
+) ([]operations.Workflow, error) {
 	owner, name, ok := splitFullName(fullName)
 	if !ok {
 		return nil, fmt.Errorf("invalid repository name %q", fullName)

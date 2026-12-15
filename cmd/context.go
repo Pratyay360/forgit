@@ -63,7 +63,9 @@ func resolveTarget(cmd *cobra.Command) (target, error) {
 
 	bindOpts := jjclient.BindOptions{Instance: instFlag, Repo: repoFlag}
 	if repoFlag == "" && local == nil {
-		return target{}, fmt.Errorf("not inside a git repository; run inside a clone or pass --repo owner/name (with --instance when several forges are configured)")
+		return target{}, fmt.Errorf(
+			"not inside a git repository; run inside a clone or pass --repo owner/name (with --instance when several forges are configured)",
+		)
 	}
 
 	ctx, err := jjclient.Bind(local, cfg, bindOpts)
@@ -98,7 +100,11 @@ func clientForInstance(cs []forgeClient, instance string) (forgeClient, error) {
 	for _, c := range cs {
 		names = append(names, c.Name())
 	}
-	return nil, fmt.Errorf("no configured instance named %q (configured: %s)", instance, strings.Join(names, ", "))
+	return nil, fmt.Errorf(
+		"no configured instance named %q (configured: %s)",
+		instance,
+		strings.Join(names, ", "),
+	)
 }
 
 // workDir returns the directory local repository discovery starts from.
@@ -132,7 +138,8 @@ func withTimeout(cmd *cobra.Command) (context.Context, context.CancelFunc) {
 
 // registerTargetFlags adds the flags every targeted command shares.
 func registerTargetFlags(cmd *cobra.Command) {
-	cmd.Flags().String("repo", "", "target repository as owner/name (default: inferred from the local repository's remote)")
+	cmd.Flags().
+		String("repo", "", "target repository as owner/name (default: inferred from the local repository's remote)")
 	cmd.Flags().String("instance", "", "target a specific configured instance")
 }
 

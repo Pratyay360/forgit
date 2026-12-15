@@ -31,7 +31,8 @@ func init() {
 	gistCreateCmd.Flags().Bool("public", true, "create a public gist (default: true)")
 	gistCreateCmd.Flags().Bool("private", false, "create a private gist")
 	gistCreateCmd.Flags().String("description", "", "gist description")
-	gistCreateCmd.Flags().StringSlice("file", nil, "file name and content as 'name:content' (repeatable)")
+	gistCreateCmd.Flags().
+		StringSlice("file", nil, "file name and content as 'name:content' (repeatable)")
 }
 
 func runGistCreate(cmd *cobra.Command, args []string) error {
@@ -40,7 +41,9 @@ func runGistCreate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if cfg.GitHub.Token == "" {
-		return fmt.Errorf("github token not configured; set FORGIT_GITHUB_TOKEN or add [github] token to config")
+		return fmt.Errorf(
+			"github token not configured; set FORGIT_GITHUB_TOKEN or add [github] token to config",
+		)
 	}
 
 	title := ""

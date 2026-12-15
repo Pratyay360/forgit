@@ -21,10 +21,12 @@ func init() {
 	rootCmd.AddCommand(repoCmd)
 	repoCmd.AddCommand(repoCreateCmd, repoRenameCmd, repoDeleteCmd, repoVisibilityCmd)
 
-	repoCreateCmd.Flags().String("owner", "", "owner namespace (organization/group); defaults to the authenticated user")
+	repoCreateCmd.Flags().
+		String("owner", "", "owner namespace (organization/group); defaults to the authenticated user")
 	repoCreateCmd.Flags().String("description", "", "repository description")
 	repoCreateCmd.Flags().Bool("private", false, "create as a private repository")
-	repoCreateCmd.Flags().String("instance", "", "target a specific configured instance (default: every instance)")
+	repoCreateCmd.Flags().
+		String("instance", "", "target a specific configured instance (default: every instance)")
 	repoCreateCmd.Flags().Bool("dry-run", false, "print what would happen without calling the API")
 
 	repoRenameCmd.Flags().String("instance", "", "target a specific configured instance")

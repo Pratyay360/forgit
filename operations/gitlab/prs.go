@@ -85,9 +85,13 @@ func (c *Client) CreatePR(ctx context.Context, in operations.PRInput) (operation
 
 // CommentPR adds a note to a merge request.
 func (c *Client) CommentPR(ctx context.Context, repo string, number int, body string) error {
-	_, _, err := c.inner.Notes.CreateMergeRequestNote(repo, int64(number), &gitlab.CreateMergeRequestNoteOptions{
-		Body: gitlab.Ptr(body),
-	})
+	_, _, err := c.inner.Notes.CreateMergeRequestNote(
+		repo,
+		int64(number),
+		&gitlab.CreateMergeRequestNoteOptions{
+			Body: gitlab.Ptr(body),
+		},
+	)
 	if err != nil {
 		return fmt.Errorf("commenting on merge request: %w", err)
 	}
@@ -97,9 +101,13 @@ func (c *Client) CommentPR(ctx context.Context, repo string, number int, body st
 // ClosePR closes a merge request without merging it.
 func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 	state := "closed"
-	_, _, err := c.inner.MergeRequests.UpdateMergeRequest(repo, int64(number), &gitlab.UpdateMergeRequestOptions{
-		StateEvent: &state,
-	})
+	_, _, err := c.inner.MergeRequests.UpdateMergeRequest(
+		repo,
+		int64(number),
+		&gitlab.UpdateMergeRequestOptions{
+			StateEvent: &state,
+		},
+	)
 	if err != nil {
 		return fmt.Errorf("closing merge request: %w", err)
 	}
@@ -112,7 +120,12 @@ func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 // project setting (merge commit, fast-forward or rebase). Only squash can be
 // requested per merge, so that is the only method acted on here; the others fall
 // back to whatever the project is configured to do.
-func (c *Client) MergePR(ctx context.Context, repo string, number int, opts operations.MergeOptions) error {
+func (c *Client) MergePR(
+	ctx context.Context,
+	repo string,
+	number int,
+	opts operations.MergeOptions,
+) error {
 	accept := &gitlab.AcceptMergeRequestOptions{}
 	if opts.MergeMethod == "squash" {
 		accept.Squash = gitlab.Ptr(true)
@@ -186,13 +199,20 @@ func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, e
 //
 // GitLab publishes every merge request head under refs/merge-requests/N/head,
 // which also exists for fork merge requests.
-func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operations.FetchSpec, error) {
+func (c *Client) FetchSpec(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.FetchSpec, error) {
 	mr, err := c.GetPR(ctx, repo, number)
 	if err != nil {
 		return operations.FetchSpec{}, err
 	}
 	if mr.HeadSHA == "" {
-		return operations.FetchSpec{}, fmt.Errorf("merge request %d has no resolvable head commit", number)
+		return operations.FetchSpec{}, fmt.Errorf(
+			"merge request %d has no resolvable head commit",
+			number,
+		)
 	}
 	ref := fmt.Sprintf("refs/merge-requests/%d/head", number)
 	return operations.FetchSpec{
@@ -210,7 +230,11 @@ func glabBranchName(mr operations.PRDetail) string {
 }
 
 // GetIssue returns a single issue in full.
-func (c *Client) GetIssue(ctx context.Context, repo string, number int) (operations.IssueDetail, error) {
+func (c *Client) GetIssue(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.IssueDetail, error) {
 	is, _, err := c.inner.Issues.GetIssue(repo, int64(number), nil)
 	if err != nil {
 		return operations.IssueDetail{}, fmt.Errorf("getting issue: %w", err)
@@ -243,7 +267,10 @@ func (c *Client) issueDetail(repo string, is *gitlab.Issue) operations.IssueDeta
 }
 
 // CreateIssue opens a new issue.
-func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (operations.IssueDetail, error) {
+func (c *Client) CreateIssue(
+	ctx context.Context,
+	in operations.IssueInput,
+) (operations.IssueDetail, error) {
 	opts := &gitlab.CreateIssueOptions{
 		Title:       gitlab.Ptr(in.Title),
 		Description: gitlab.Ptr(in.Body),

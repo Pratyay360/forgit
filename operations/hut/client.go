@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -44,7 +45,10 @@ type Client struct {
 // New builds a SourceHut client from the given credentials.
 func New(cfg operations.SourceHutConfig) (*Client, error) {
 	if cfg.Token == "" {
-		return nil, fmt.Errorf("sourcehut: token is required (set [sourcehut] token in config or %s)", operations.EnvSourceHutToken)
+		return nil, fmt.Errorf(
+			"sourcehut: token is required (set [sourcehut] token in config or %s)",
+			operations.EnvSourceHutToken,
+		)
 	}
 	return &Client{
 		token:      cfg.Token,
@@ -260,12 +264,19 @@ const updateRepoMutation = `mutation($id: Int!, $input: RepoInput!) {
 }`
 
 // RenameRepo renames a repository. fullName is user/name.
-func (c *Client) RenameRepo(ctx context.Context, fullName, newName string) (operations.Repo, error) {
+func (c *Client) RenameRepo(
+	ctx context.Context,
+	fullName, newName string,
+) (operations.Repo, error) {
 	return c.updateRepo(ctx, fullName, map[string]any{"name": newName})
 }
 
 // SetVisibility changes whether a repository is private. fullName is user/name.
-func (c *Client) SetVisibility(ctx context.Context, fullName string, private bool) (operations.Repo, error) {
+func (c *Client) SetVisibility(
+	ctx context.Context,
+	fullName string,
+	private bool,
+) (operations.Repo, error) {
 	visibility := "PUBLIC"
 	if private {
 		visibility = "PRIVATE"
@@ -276,7 +287,11 @@ func (c *Client) SetVisibility(ctx context.Context, fullName string, private boo
 // updateRepo applies the given extra input fields to a repository via the
 // updateRepository mutation. extra holds RepoInput fields (name, visibility,
 // description, ...).
-func (c *Client) updateRepo(ctx context.Context, fullName string, extra map[string]any) (operations.Repo, error) {
+func (c *Client) updateRepo(
+	ctx context.Context,
+	fullName string,
+	extra map[string]any,
+) (operations.Repo, error) {
 	owner, name, ok := splitHutName(fullName)
 	if !ok {
 		return operations.Repo{}, fmt.Errorf("invalid repository name %q", fullName)
@@ -453,12 +468,7 @@ func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Ru
 // taggedWith reports whether any tag matches the repository name. Tags are
 // compared case-sensitively, as sourcehut repository names are.
 func taggedWith(tags []string, name string) bool {
-	for _, t := range tags {
-		if t == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(tags, name)
 }
 
 // jobName labels a build from its note (first line) or, failing that, its tags.
@@ -473,8 +483,14 @@ func jobName(note string, tags []string) string {
 // concept. Build manifests (.build.yml) are submitted per job rather than
 // registered on the repository, so there is nothing to enumerate; the jobs
 // themselves are reported by ListRuns.
-func (c *Client) ListWorkflows(ctx context.Context, fullName string) ([]operations.Workflow, error) {
-	return nil, fmt.Errorf("%w: sourcehut has no workflow definitions; see runs (builds)", operations.ErrNotSupported)
+func (c *Client) ListWorkflows(
+	ctx context.Context,
+	fullName string,
+) ([]operations.Workflow, error) {
+	return nil, fmt.Errorf(
+		"%w: sourcehut has no workflow definitions; see runs (builds)",
+		operations.ErrNotSupported,
+	)
 }
 
 // ListProjects returns ErrNotSupported: sourcehut has no project concept
@@ -714,7 +730,12 @@ func (c *Client) ListPRs(ctx context.Context) ([]operations.PR, error) {
 				Number:   int(ps.ID),
 				Title:    ps.Subject,
 				State:    strings.ToLower(ps.Status),
-				URL:      fmt.Sprintf("https://lists.sr.ht/~%s/%s/patches/%d", username, name, ps.ID),
+				URL: fmt.Sprintf(
+					"https://lists.sr.ht/~%s/%s/patches/%d",
+					username,
+					name,
+					ps.ID,
+				),
 			})
 		}
 	}

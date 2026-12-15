@@ -49,27 +49,101 @@ func init() {
 func demoTabs() [3][]browseEntry {
 	return [3][]browseEntry{
 		{
-			{forge: "github", title: "charmbracelet/bubbletea", url: "https://github.com/charmbracelet/bubbletea"},
-			{forge: "github", title: "pratyay360/forge", url: "https://github.com/pratyay360/forgit", state: "private"},
-			{forge: "gitlab", title: "gitlab-org/gitlab", url: "https://gitlab.com/gitlab-org/gitlab"},
-			{forge: "forgejo", title: "codeberg/forgejo", url: "https://codeberg.org/codeberg/forgejo"},
+			{
+				forge: "github",
+				title: "charmbracelet/bubbletea",
+				url:   "https://github.com/charmbracelet/bubbletea",
+			},
+			{
+				forge: "github",
+				title: "pratyay360/forgit",
+				url:   "https://github.com/pratyay360/forgit",
+				state: "private",
+			},
+			{
+				forge: "gitlab",
+				title: "gitlab-org/gitlab",
+				url:   "https://gitlab.com/gitlab-org/gitlab",
+			},
+			{
+				forge: "forgejo",
+				title: "codeberg/forgejo",
+				url:   "https://codeberg.org/codeberg/forgejo",
+			},
 			{forge: "sourcehut", title: "~sircmpwn/hare", url: "https://git.sr.ht/~sircmpwn/hare"},
-			{forge: "bitbucket", title: "atlassian/python-bitbucket", url: "https://bitbucket.org/atlassian/python-bitbucket"},
-			{forge: "bitbucket", title: "atlassian/bitbucket-linguist", url: "https://bitbucket.org/atlassian/bitbucket-linguist"},
-			{forge: "gitlab", title: "gitlab-org/gitlab-runner", url: "https://gitlab.com/gitlab-org/gitlab-runner"},
+			{
+				forge: "bitbucket",
+				title: "atlassian/python-bitbucket",
+				url:   "https://bitbucket.org/atlassian/python-bitbucket",
+			},
+			{
+				forge: "bitbucket",
+				title: "atlassian/bitbucket-linguist",
+				url:   "https://bitbucket.org/atlassian/bitbucket-linguist",
+			},
+			{
+				forge: "gitlab",
+				title: "gitlab-org/gitlab-runner",
+				url:   "https://gitlab.com/gitlab-org/gitlab-runner",
+			},
 		},
 		{
-			{forge: "github", title: "#42 TUI glitches on resize", url: "https://github.com/charmbracelet/bubbletea/issues/42", state: "open"},
-			{forge: "github", title: "#7 add --json output", url: "https://github.com/pratyay360/forgit/issues/7", state: "open"},
-			{forge: "gitlab", title: "#999 docs: fix typo", url: "https://gitlab.com/gitlab-org/gitlab/-/issues/999", state: "opened"},
-			{forge: "sourcehut", title: "~sircmpwn/todo ~T0 draft replies", url: "https://todo.sr.ht/~sircmpwn/todo/0", state: "open"},
-			{forge: "bitbucket", title: "#88 plan builds", url: "https://bitbucket.org/atlassian/python-bitbucket/issues/88", state: "new"},
+			{
+				forge: "github",
+				title: "#42 TUI glitches on resize",
+				url:   "https://github.com/charmbracelet/bubbletea/issues/42",
+				state: "open",
+			},
+			{
+				forge: "github",
+				title: "#7 add --json output",
+				url:   "https://github.com/pratyay360/forgit/issues/7",
+				state: "open",
+			},
+			{
+				forge: "gitlab",
+				title: "#999 docs: fix typo",
+				url:   "https://gitlab.com/gitlab-org/gitlab/-/issues/999",
+				state: "opened",
+			},
+			{
+				forge: "sourcehut",
+				title: "~sircmpwn/todo ~T0 draft replies",
+				url:   "https://todo.sr.ht/~sircmpwn/todo/0",
+				state: "open",
+			},
+			{
+				forge: "bitbucket",
+				title: "#88 plan builds",
+				url:   "https://bitbucket.org/atlassian/python-bitbucket/issues/88",
+				state: "new",
+			},
 		},
 		{
-			{forge: "github", title: "#101 feat: focus list", url: "https://github.com/charmbracelet/bubbletea/pull/101", state: "open"},
-			{forge: "gitlab", title: "!88 ci: speed up pipeline", url: "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88", state: "opened"},
-			{forge: "forgejo", title: "#99 add git lfs", url: "https://codeberg.org/forgejo/forgejo/pulls/99", state: "open"},
-			{forge: "bitbucket", title: "#45 fix auth", url: "https://bitbucket.org/atlassian/python-bitbucket/pull-requests/45", state: "open"},
+			{
+				forge: "github",
+				title: "#101 feat: focus list",
+				url:   "https://github.com/charmbracelet/bubbletea/pull/101",
+				state: "open",
+			},
+			{
+				forge: "gitlab",
+				title: "!88 ci: speed up pipeline",
+				url:   "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88",
+				state: "opened",
+			},
+			{
+				forge: "forgejo",
+				title: "#99 add git lfs",
+				url:   "https://codeberg.org/forgejo/forgejo/pulls/99",
+				state: "open",
+			},
+			{
+				forge: "bitbucket",
+				title: "#45 fix auth",
+				url:   "https://bitbucket.org/atlassian/python-bitbucket/pull-requests/45",
+				state: "open",
+			},
 		},
 	}
 }
@@ -132,7 +206,15 @@ func runBrowse(cmd *cobra.Command, args []string) error {
 			continue
 		}
 		for _, x := range is {
-			issues = append(issues, browseEntry{forge: c.Name(), title: fmt.Sprintf("#%d %s", x.Number, x.Title), url: x.URL, state: x.State})
+			issues = append(
+				issues,
+				browseEntry{
+					forge: c.Name(),
+					title: fmt.Sprintf("#%d %s", x.Number, x.Title),
+					url:   x.URL,
+					state: x.State,
+				},
+			)
 		}
 
 		ps, err := c.ListPRs(ctx)
@@ -141,7 +223,15 @@ func runBrowse(cmd *cobra.Command, args []string) error {
 			continue
 		}
 		for _, x := range ps {
-			prs = append(prs, browseEntry{forge: c.Name(), title: fmt.Sprintf("#%d %s", x.Number, x.Title), url: x.URL, state: x.State})
+			prs = append(
+				prs,
+				browseEntry{
+					forge: c.Name(),
+					title: fmt.Sprintf("#%d %s", x.Number, x.Title),
+					url:   x.URL,
+					state: x.State,
+				},
+			)
 		}
 	}
 	if len(repos)+len(issues)+len(prs) == 0 {
@@ -251,7 +341,10 @@ func (m *browseModel) handleKey(msg tea.KeyMsg) tea.Cmd {
 		if e := m.current(); e != nil && e.url != "" {
 			m.status = "opened " + e.url
 			_ = openURLFn(e.url)
-			return tea.Tick(2*time.Second, func(time.Time) tea.Msg { return clearStatusMsg{status: m.status} })
+			return tea.Tick(
+				2*time.Second,
+				func(time.Time) tea.Msg { return clearStatusMsg{status: m.status} },
+			)
 		}
 	case key.Text == "/":
 		m.filterOn = true
@@ -463,9 +556,17 @@ func (m *browseModel) render() string {
 		label := fmt.Sprintf(" %s (%s) ", name, count)
 		switch {
 		case i == m.tab && dimmed:
-			label = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("0")).Background(lipgloss.Color("240")).Render(label)
+			label = lipgloss.NewStyle().
+				Bold(true).
+				Foreground(lipgloss.Color("0")).
+				Background(lipgloss.Color("240")).
+				Render(label)
 		case i == m.tab:
-			label = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("0")).Background(lipgloss.Color("213")).Render(label)
+			label = lipgloss.NewStyle().
+				Bold(true).
+				Foreground(lipgloss.Color("0")).
+				Background(lipgloss.Color("213")).
+				Render(label)
 		case dimmed:
 			label = lipgloss.NewStyle().Foreground(lipgloss.Color("240")).Render(label)
 		default:
@@ -479,7 +580,9 @@ func (m *browseModel) render() string {
 		if !m.sortAsc {
 			arrow = "▾"
 		}
-		b.WriteString(lipgloss.NewStyle().Faint(true).Render(fmt.Sprintf("%s %s", arrow, sortLabel(m.sortF))))
+		b.WriteString(
+			lipgloss.NewStyle().Faint(true).Render(fmt.Sprintf("%s %s", arrow, sortLabel(m.sortF))),
+		)
 		b.WriteString(" ")
 	}
 	b.WriteString("\n")
@@ -489,7 +592,12 @@ func (m *browseModel) render() string {
 	entries := m.view()
 	if len(entries) == 0 {
 		if m.filter != "" || m.filterOn {
-			b.WriteString(lipgloss.NewStyle().Italic(true).Foreground(lipgloss.Color("244")).Render("  no matches"))
+			b.WriteString(
+				lipgloss.NewStyle().
+					Italic(true).
+					Foreground(lipgloss.Color("244")).
+					Render("  no matches"),
+			)
 			b.WriteString("\n")
 		} else if len(m.tabNotes[m.tab]) == 0 {
 			b.WriteString(lipgloss.NewStyle().Italic(true).Foreground(lipgloss.Color("244")).Render("  nothing here"))
@@ -518,7 +626,12 @@ func (m *browseModel) render() string {
 	// Dimmed, non-selectable note rows for the current tab (e.g. forges whose
 	// issue tracker was retired).
 	for _, n := range m.tabNotes[m.tab] {
-		b.WriteString(lipgloss.NewStyle().Faint(true).Foreground(lipgloss.Color("240")).Render("  " + truncate(n, width-4)))
+		b.WriteString(
+			lipgloss.NewStyle().
+				Faint(true).
+				Foreground(lipgloss.Color("240")).
+				Render("  " + truncate(n, width-4)),
+		)
 		b.WriteString("\n")
 	}
 
@@ -544,10 +657,18 @@ func (m *browseModel) render() string {
 		b.WriteString("\n")
 	}
 	if m.status != "" {
-		b.WriteString(lipgloss.NewStyle().Foreground(lipgloss.Color("78")).Render("  " + truncate(m.status, width-2)))
+		b.WriteString(
+			lipgloss.NewStyle().
+				Foreground(lipgloss.Color("78")).
+				Render("  " + truncate(m.status, width-2)),
+		)
 		b.WriteString("\n")
 	}
-	b.WriteString(lipgloss.NewStyle().Faint(true).Render("↑/k ↓/j move · ←/h →/l tabs · / filter · s/S sort · enter open · q quit"))
+	b.WriteString(
+		lipgloss.NewStyle().
+			Faint(true).
+			Render("↑/k ↓/j move · ←/h →/l tabs · / filter · s/S sort · enter open · q quit"),
+	)
 	return b.String()
 }
 
@@ -575,7 +696,9 @@ func (m *browseModel) visibleRange(height int) (start, end int) {
 
 // renderEntry renders a single list row, highlighting the selected one.
 func (m *browseModel) renderEntry(e browseEntry, selected bool, width int) string {
-	badge := lipgloss.NewStyle().Foreground(lipgloss.Color(forgeColor(e.forge))).Render(padRight(e.forge, 10))
+	badge := lipgloss.NewStyle().
+		Foreground(lipgloss.Color(forgeColor(e.forge))).
+		Render(padRight(e.forge, 10))
 	state := ""
 	if e.state != "" {
 		state = lipgloss.NewStyle().Faint(true).Render("[" + e.state + "] ")
@@ -583,7 +706,10 @@ func (m *browseModel) renderEntry(e browseEntry, selected bool, width int) strin
 	title := truncate(e.title, width-lipgloss.Width(badge)-lipgloss.Width(state)-4)
 	line := badge + " " + state + title
 	if selected {
-		return "▸ " + lipgloss.NewStyle().Bold(true).Background(lipgloss.Color("62")).Render(padRight(line, width-2))
+		return "▸ " + lipgloss.NewStyle().
+			Bold(true).
+			Background(lipgloss.Color("62")).
+			Render(padRight(line, width-2))
 	}
 	return "  " + line
 }

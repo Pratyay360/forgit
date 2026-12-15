@@ -100,7 +100,11 @@ func runWorkflows(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-func listWorkflowsFor(ctx context.Context, c forgeClient, repoArg string) ([]operations.Workflow, error) {
+func listWorkflowsFor(
+	ctx context.Context,
+	c forgeClient,
+	repoArg string,
+) ([]operations.Workflow, error) {
 	if repoArg != "" {
 		return c.ListWorkflows(ctx, repoArg)
 	}

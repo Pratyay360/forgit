@@ -60,11 +60,11 @@ func (c *Client) prDetail(repo string, pr *github.PullRequest) operations.PRDeta
 func (c *Client) CreatePR(ctx context.Context, in operations.PRInput) (operations.PRDetail, error) {
 	owner, name := splitFullName(in.Repo)
 	pr, _, err := c.inner.PullRequests.Create(ctx, owner, name, &github.NewPullRequest{
-		Title: github.Ptr(in.Title),
-		Body:  github.Ptr(in.Body),
-		Head:  github.Ptr(in.Head),
-		Base:  github.Ptr(in.Base),
-		Draft: github.Ptr(in.Draft),
+		Title: new(in.Title),
+		Body:  new(in.Body),
+		Head:  new(in.Head),
+		Base:  new(in.Base),
+		Draft: new(in.Draft),
 	})
 	if err != nil {
 		return operations.PRDetail{}, fmt.Errorf("creating pull request: %w", err)
@@ -113,7 +113,7 @@ func (c *Client) jsonCall(ctx context.Context, method, urlStr string, body, out 
 func (c *Client) CommentPR(ctx context.Context, repo string, number int, body string) error {
 	owner, name := splitFullName(repo)
 	if _, _, err := c.inner.Issues.CreateComment(ctx, owner, name, number, &github.IssueComment{
-		Body: github.Ptr(body),
+		Body: new(body),
 	}); err != nil {
 		return fmt.Errorf("commenting on pull request: %w", err)
 	}
@@ -124,7 +124,7 @@ func (c *Client) CommentPR(ctx context.Context, repo string, number int, body st
 func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 	owner, name := splitFullName(repo)
 	if _, _, err := c.inner.PullRequests.Edit(ctx, owner, name, number, &github.PullRequest{
-		State: github.Ptr("closed"),
+		State: new("closed"),
 	}); err != nil {
 		return fmt.Errorf("closing pull request: %w", err)
 	}
@@ -132,7 +132,12 @@ func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 }
 
 // MergePR merges a pull request.
-func (c *Client) MergePR(ctx context.Context, repo string, number int, opts operations.MergeOptions) error {
+func (c *Client) MergePR(
+	ctx context.Context,
+	repo string,
+	number int,
+	opts operations.MergeOptions,
+) error {
 	owner, name := splitFullName(repo)
 	input := &github.PullRequestOptions{
 		MergeMethod: githubMergeMethod(opts.MergeMethod),
@@ -140,7 +145,14 @@ func (c *Client) MergePR(ctx context.Context, repo string, number int, opts oper
 	if opts.Title != "" {
 		input.CommitTitle = opts.Title
 	}
-	merged, _, err := c.inner.PullRequests.Merge(ctx, owner, name, number, opts.OptionalMessage, input)
+	merged, _, err := c.inner.PullRequests.Merge(
+		ctx,
+		owner,
+		name,
+		number,
+		opts.OptionalMessage,
+		input,
+	)
 	if err != nil {
 		return fmt.Errorf("merging pull request: %w", err)
 	}
@@ -217,7 +229,11 @@ func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, e
 // rawDiffPage fetches one page of a pull request diff as text. The diff
 // endpoint returns a patch rather than JSON, so it is requested with the
 // explicit diff media type.
-func (c *Client) rawDiffPage(ctx context.Context, owner, name string, number, page int) (string, int, error) {
+func (c *Client) rawDiffPage(
+	ctx context.Context,
+	owner, name string,
+	number, page int,
+) (string, int, error) {
 	u := fmt.Sprintf("repos/%s/%s/pulls/%d", owner, name, number)
 	req, err := c.inner.NewRequest(ctx, http.MethodGet, u, nil)
 	if err != nil {
@@ -244,13 +260,20 @@ func (c *Client) rawDiffPage(ctx context.Context, owner, name string, number, pa
 // GitHub publishes every pull request head under refs/pull/N/head, including
 // for forks, so the head commit can be fetched without the fork's URL or a
 // collaborator token on the fork.
-func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operations.FetchSpec, error) {
+func (c *Client) FetchSpec(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.FetchSpec, error) {
 	pr, err := c.GetPR(ctx, repo, number)
 	if err != nil {
 		return operations.FetchSpec{}, err
 	}
 	if pr.HeadSHA == "" {
-		return operations.FetchSpec{}, fmt.Errorf("pull request %d has no resolvable head commit", number)
+		return operations.FetchSpec{}, fmt.Errorf(
+			"pull request %d has no resolvable head commit",
+			number,
+		)
 	}
 	ref := fmt.Sprintf("refs/pull/%d/head", number)
 	return operations.FetchSpec{
@@ -262,7 +285,11 @@ func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operat
 }
 
 // GetIssue returns a single issue in full.
-func (c *Client) GetIssue(ctx context.Context, repo string, number int) (operations.IssueDetail, error) {
+func (c *Client) GetIssue(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.IssueDetail, error) {
 	owner, name := splitFullName(repo)
 	is, _, err := c.inner.Issues.Get(ctx, owner, name, number)
 	if err != nil {
@@ -302,11 +329,14 @@ func (c *Client) issueDetail(repo string, is *github.Issue) operations.IssueDeta
 }
 
 // CreateIssue opens a new issue.
-func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (operations.IssueDetail, error) {
+func (c *Client) CreateIssue(
+	ctx context.Context,
+	in operations.IssueInput,
+) (operations.IssueDetail, error) {
 	owner, name := splitFullName(in.Repo)
 	is, _, err := c.inner.Issues.Create(ctx, owner, name, &github.IssueRequest{
-		Title: github.Ptr(in.Title),
-		Body:  github.Ptr(in.Body),
+		Title: new(in.Title),
+		Body:  new(in.Body),
 	})
 	if err != nil {
 		return operations.IssueDetail{}, fmt.Errorf("creating issue: %w", err)
@@ -325,7 +355,7 @@ func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (ope
 func (c *Client) CommentIssue(ctx context.Context, repo string, number int, body string) error {
 	owner, name := splitFullName(repo)
 	if _, _, err := c.inner.Issues.CreateComment(ctx, owner, name, number, &github.IssueComment{
-		Body: github.Ptr(body),
+		Body: new(body),
 	}); err != nil {
 		return fmt.Errorf("commenting on issue: %w", err)
 	}
@@ -336,7 +366,7 @@ func (c *Client) CommentIssue(ctx context.Context, repo string, number int, body
 func (c *Client) CloseIssue(ctx context.Context, repo string, number int) error {
 	owner, name := splitFullName(repo)
 	if _, _, err := c.inner.Issues.Edit(ctx, owner, name, number, &github.IssueRequest{
-		State: github.Ptr("closed"),
+		State: new("closed"),
 	}); err != nil {
 		return fmt.Errorf("closing issue: %w", err)
 	}

@@ -29,11 +29,11 @@ var apiBase = "https://api.bitbucket.org/2.0"
 
 // Client talks to the Bitbucket REST API on behalf of the configured user.
 type Client struct {
-	username   string
-	token      string
-	workspace  string
-	http       *http.Client
-	instance   string
+	username  string
+	token     string
+	workspace string
+	http      *http.Client
+	instance  string
 	// wsCache memoizes workspace discovery for the client's lifetime so
 	// multi-repo commands (e.g. listing pull requests) discover once.
 	wsCache    []string
@@ -50,7 +50,10 @@ type Client struct {
 // repository access tokens.
 func New(cfg operations.BitbucketConfig) (*Client, error) {
 	if cfg.Token == "" {
-		return nil, fmt.Errorf("bitbucket: token is required (set [bitbucket] token in config or %s)", operations.EnvBitbucketToken)
+		return nil, fmt.Errorf(
+			"bitbucket: token is required (set [bitbucket] token in config or %s)",
+			operations.EnvBitbucketToken,
+		)
 	}
 	c := &Client{
 		username:   cfg.Username,
@@ -126,7 +129,7 @@ type prItem struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"`
 	State string `json:"state"`
-	Links     struct {
+	Links struct {
 		HTML struct {
 			Href string `json:"href"`
 		} `json:"html"`
@@ -177,7 +180,11 @@ func (c *Client) workspaces(ctx context.Context) ([]string, error) {
 		return c.wsCache, nil
 	}
 
-	items, err := getAll[workspaceItem](ctx, c, fmt.Sprintf("%s/user/permissions/workspaces?pagelen=100", apiBase))
+	items, err := getAll[workspaceItem](
+		ctx,
+		c,
+		fmt.Sprintf("%s/user/permissions/workspaces?pagelen=100", apiBase),
+	)
 	if err == nil && len(items) > 0 {
 		c.wsCached = true
 		for _, it := range items {
@@ -192,7 +199,8 @@ func (c *Client) workspaces(ctx context.Context) ([]string, error) {
 	var user struct {
 		Username string `json:"username"`
 	}
-	if uErr := c.get(ctx, fmt.Sprintf("%s/user", apiBase), &user); uErr == nil && user.Username != "" {
+	if uErr := c.get(ctx, fmt.Sprintf("%s/user", apiBase), &user); uErr == nil &&
+		user.Username != "" {
 		c.wsCached = true
 		c.addWorkspace(user.Username)
 		return c.wsCache, nil
@@ -241,9 +249,14 @@ func (c *Client) defaultWorkspace(ctx context.Context, owner string) (string, er
 	case 1:
 		return ws[0], nil
 	case 0:
-		return "", fmt.Errorf("creating repository: no accessible workspace found; pass --owner <workspace>")
+		return "", fmt.Errorf(
+			"creating repository: no accessible workspace found; pass --owner <workspace>",
+		)
 	default:
-		return "", fmt.Errorf("creating repository: multiple accessible workspaces (%s); pass --owner <workspace> to pick one", strings.Join(ws, ", "))
+		return "", fmt.Errorf(
+			"creating repository: multiple accessible workspaces (%s); pass --owner <workspace> to pick one",
+			strings.Join(ws, ", "),
+		)
 	}
 }
 
@@ -379,7 +392,10 @@ func (c *Client) CreateRepo(ctx context.Context, in operations.RepoInput) (opera
 // Location header, and in the body's full_name). The slug is derived from the
 // name, so the request fails if the resulting slug collides with an existing
 // repository in the workspace.
-func (c *Client) RenameRepo(ctx context.Context, fullName, newName string) (operations.Repo, error) {
+func (c *Client) RenameRepo(
+	ctx context.Context,
+	fullName, newName string,
+) (operations.Repo, error) {
 	var body struct {
 		FullName  string `json:"full_name"`
 		IsPrivate bool   `json:"is_private"`
@@ -412,7 +428,11 @@ func (c *Client) DeleteRepo(ctx context.Context, fullName string) error {
 
 // SetVisibility changes whether a repository is private. fullName is
 // workspace/repo.
-func (c *Client) SetVisibility(ctx context.Context, fullName string, private bool) (operations.Repo, error) {
+func (c *Client) SetVisibility(
+	ctx context.Context,
+	fullName string,
+	private bool,
+) (operations.Repo, error) {
 	var body struct {
 		FullName  string `json:"full_name"`
 		IsPrivate bool   `json:"is_private"`
@@ -482,14 +502,20 @@ func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Ru
 
 // ListWorkflows returns ErrNotSupported: Bitbucket pipelines are surfaced by
 // ListRuns and there is no workflow-definition API.
-func (c *Client) ListWorkflows(ctx context.Context, fullName string) ([]operations.Workflow, error) {
-	return nil, fmt.Errorf("%w: bitbucket has no workflow definitions; see runs (pipelines)", operations.ErrNotSupported)
+func (c *Client) ListWorkflows(
+	ctx context.Context,
+	fullName string,
+) ([]operations.Workflow, error) {
+	return nil, fmt.Errorf(
+		"%w: bitbucket has no workflow definitions; see runs (pipelines)",
+		operations.ErrNotSupported,
+	)
 }
 
 // projectItem is one entry of a workspace's projects listing.
 type projectItem struct {
-	Name string `json:"name"`
-	Key  string `json:"key"`
+	Name  string `json:"name"`
+	Key   string `json:"key"`
 	Links struct {
 		HTML struct {
 			Href string `json:"href"`
@@ -525,11 +551,11 @@ func (c *Client) ListProjects(ctx context.Context) ([]operations.Project, error)
 	return out, nil
 }
 
-func (c *Client) post(ctx context.Context, endpoint string, payload any, out interface{}) error {
+func (c *Client) post(ctx context.Context, endpoint string, payload any, out any) error {
 	return c.request(ctx, http.MethodPost, endpoint, payload, out)
 }
 
-func (c *Client) put(ctx context.Context, endpoint string, payload any, out interface{}) error {
+func (c *Client) put(ctx context.Context, endpoint string, payload any, out any) error {
 	return c.request(ctx, http.MethodPut, endpoint, payload, out)
 }
 
@@ -537,7 +563,7 @@ func (c *Client) delete(ctx context.Context, endpoint string) error {
 	return c.request(ctx, http.MethodDelete, endpoint, nil, nil)
 }
 
-func (c *Client) request(ctx context.Context, method, endpoint string, payload any, out interface{}) error {
+func (c *Client) request(ctx context.Context, method, endpoint string, payload any, out any) error {
 	var rd io.Reader
 	if payload != nil {
 		b, err := json.Marshal(payload)
@@ -609,17 +635,27 @@ func apiError(method, endpoint, status string, body []byte) error {
 	err := fmt.Errorf("bitbucket API %s %s: %s", method, endpoint, msg)
 	lower := strings.ToLower(msg)
 	if strings.Contains(lower, "must be used with") && strings.Contains(lower, "email") {
-		err = fmt.Errorf("%w (API tokens/app passwords need Basic auth: set [bitbucket] username to your Atlassian account email or %s)", err, operations.EnvBitbucketUsername)
+		err = fmt.Errorf(
+			"%w (API tokens/app passwords need Basic auth: set [bitbucket] username to your Atlassian account email or %s)",
+			err,
+			operations.EnvBitbucketUsername,
+		)
 	}
 	if strings.Contains(lower, "no bitbucket scopes") {
-		err = fmt.Errorf("%w (your Atlassian API token needs Bitbucket scopes: go to https://id.atlassian.com/manage-profile/security/api-tokens, create an API token with scopes, and check the Bitbucket scopes like read:repository:bitbucket)", err)
+		err = fmt.Errorf(
+			"%w (your Atlassian API token needs Bitbucket scopes: go to https://id.atlassian.com/manage-profile/security/api-tokens, create an API token with scopes, and check the Bitbucket scopes like read:repository:bitbucket)",
+			err,
+		)
 	}
 	return err
 }
 
 // rawGet fetches a URL and returns the body as text. It is used for endpoints
 // that return a patch rather than JSON, such as a pull request diff.
-func (c *Client) rawGet(ctx context.Context, endpoint, accept string) (string, *http.Response, error) {
+func (c *Client) rawGet(
+	ctx context.Context,
+	endpoint, accept string,
+) (string, *http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return "", nil, err
@@ -655,7 +691,10 @@ func runIDFromUUID(uuid string) int64 {
 // The tracker was retired in 2023 and the issue API endpoints are marked
 // deprecated; scanning them would silently return empty or stale data.
 func (c *Client) ListIssues(ctx context.Context) ([]operations.Issue, error) {
-	return nil, fmt.Errorf("%w: Bitbucket retired its issue tracker in 2023; pull requests are still available via 'forge prs'", operations.ErrIssuesUnsupported)
+	return nil, fmt.Errorf(
+		"%w: Bitbucket retired its issue tracker in 2023; pull requests are still available via 'forge prs'",
+		operations.ErrIssuesUnsupported,
+	)
 }
 
 // ListPRs returns open pull requests across the workspace's repositories.
@@ -670,7 +709,11 @@ func (c *Client) ListPRs(ctx context.Context) ([]operations.PR, error) {
 	var out []operations.PR
 	skipped := 0
 	for _, r := range repos {
-		u := fmt.Sprintf("%s/repositories/%s/pullrequests?pagelen=50&state=OPEN", apiBase, fullNamePath(r.FullName))
+		u := fmt.Sprintf(
+			"%s/repositories/%s/pullrequests?pagelen=50&state=OPEN",
+			apiBase,
+			fullNamePath(r.FullName),
+		)
 		prs, err := getAll[prItem](ctx, c, u)
 		if err != nil {
 			skipped++
@@ -694,7 +737,7 @@ func (c *Client) ListPRs(ctx context.Context) ([]operations.PR, error) {
 	return out, nil
 }
 
-func (c *Client) get(ctx context.Context, endpoint string, out interface{}) error {
+func (c *Client) get(ctx context.Context, endpoint string, out any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return err

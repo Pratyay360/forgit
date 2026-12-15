@@ -100,17 +100,27 @@ func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 }
 
 // MergePR merges a pull request.
-func (c *Client) MergePR(ctx context.Context, repo string, number int, opts operations.MergeOptions) error {
+func (c *Client) MergePR(
+	ctx context.Context,
+	repo string,
+	number int,
+	opts operations.MergeOptions,
+) error {
 	owner, name, ok := splitFullName(repo)
 	if !ok {
 		return fmt.Errorf("repository must be owner/name, got %q", repo)
 	}
-	merged, _, err := c.inner.MergePullRequest(owner, name, int64(number), fj.MergePullRequestOption{
-		Style:                  fjMergeStyle(opts.MergeMethod),
-		Title:                  opts.Title,
-		Message:                opts.OptionalMessage,
-		DeleteBranchAfterMerge: opts.DeleteBranch,
-	})
+	merged, _, err := c.inner.MergePullRequest(
+		owner,
+		name,
+		int64(number),
+		fj.MergePullRequestOption{
+			Style:                  fjMergeStyle(opts.MergeMethod),
+			Title:                  opts.Title,
+			Message:                opts.OptionalMessage,
+			DeleteBranchAfterMerge: opts.DeleteBranch,
+		},
+	)
 	if err != nil {
 		return fmt.Errorf("merging pull request: %w", err)
 	}
@@ -153,13 +163,20 @@ func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, e
 //
 // Forgejo mirrors GitHub's refs/pull/N/head namespace, so the head commit is
 // fetchable even for pull requests opened from a fork.
-func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operations.FetchSpec, error) {
+func (c *Client) FetchSpec(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.FetchSpec, error) {
 	pr, err := c.GetPR(ctx, repo, number)
 	if err != nil {
 		return operations.FetchSpec{}, err
 	}
 	if pr.HeadSHA == "" {
-		return operations.FetchSpec{}, fmt.Errorf("pull request %d has no resolvable head commit", number)
+		return operations.FetchSpec{}, fmt.Errorf(
+			"pull request %d has no resolvable head commit",
+			number,
+		)
 	}
 	ref := fmt.Sprintf("refs/pull/%d/head", number)
 	return operations.FetchSpec{
@@ -183,7 +200,11 @@ func ownerBranchName(pr operations.PRDetail) string {
 }
 
 // GetIssue returns a single issue in full.
-func (c *Client) GetIssue(ctx context.Context, repo string, number int) (operations.IssueDetail, error) {
+func (c *Client) GetIssue(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.IssueDetail, error) {
 	owner, name, ok := splitFullName(repo)
 	if !ok {
 		return operations.IssueDetail{}, fmt.Errorf("repository must be owner/name, got %q", repo)
@@ -222,10 +243,16 @@ func (c *Client) issueDetail(repo string, is *fj.Issue) operations.IssueDetail {
 }
 
 // CreateIssue opens a new issue.
-func (c *Client) CreateIssue(ctx context.Context, in operations.IssueInput) (operations.IssueDetail, error) {
+func (c *Client) CreateIssue(
+	ctx context.Context,
+	in operations.IssueInput,
+) (operations.IssueDetail, error) {
 	owner, name, ok := splitFullName(in.Repo)
 	if !ok {
-		return operations.IssueDetail{}, fmt.Errorf("repository must be owner/name, got %q", in.Repo)
+		return operations.IssueDetail{}, fmt.Errorf(
+			"repository must be owner/name, got %q",
+			in.Repo,
+		)
 	}
 	is, _, err := c.inner.CreateIssue(owner, name, fj.CreateIssueOption{
 		Title: in.Title,

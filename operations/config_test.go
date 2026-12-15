@@ -42,7 +42,13 @@ func TestConfigValidateAcceptsAliases(t *testing.T) {
 func TestConfigAllPreservesDriver(t *testing.T) {
 	cfg := Config{
 		Instances: []Instance{
-			{Name: "gitea-home", Type: "gitea", Driver: "forgejo", Token: "x", URL: "https://gitea.example.com"},
+			{
+				Name:   "gitea-home",
+				Type:   "gitea",
+				Driver: "forgejo",
+				Token:  "x",
+				URL:    "https://gitea.example.com",
+			},
 		},
 	}
 	all := cfg.All()

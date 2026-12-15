@@ -5,7 +5,8 @@
 `forgit` is a simple command-line tool for developers working across Git forges.
 
 [Install forgit](#installation) · [Latest release](https://github.com/Pratyay360/forgit/releases/latest) ·
-[Report a bug](https://github.com/Pratyay360/forgit/issues/new) · [Request a feature](https://github.com/Pratyay360/forgit/issues/new)
+[Report a bug](https://github.com/Pratyay360/forgit/issues/new) · [Request a feature](https://github.com/Pratyay360/forgit/issues/new) ·
+[Privacy](https://pratyay360.github.io/guides/forgit/privacy/)
 
 [![GitHub stars](https://shieldcn.dev/github/stars/Pratyay360/forgit.svg?variant=secondary)](https://github.com/Pratyay360/forgit/stargazers)
 [![GitHub forks](https://shieldcn.dev/github/forks/Pratyay360/forgit.svg?variant=secondary)](https://github.com/Pratyay360/forgit/forks)

@@ -28,7 +28,8 @@ listed.`,
 func init() {
 	rootCmd.AddCommand(runsCmd)
 	runsCmd.Flags().String("instance", "", "target a specific configured instance")
-	runsCmd.Flags().String("status", "", "only show runs with this status (e.g. success, failure, running)")
+	runsCmd.Flags().
+		String("status", "", "only show runs with this status (e.g. success, failure, running)")
 }
 
 func runRuns(cmd *cobra.Command, args []string) error {

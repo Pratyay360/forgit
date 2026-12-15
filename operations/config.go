@@ -88,8 +88,6 @@ func DefaultConfigPath() (string, error) {
 	return filepath.Join(home, ".config/forgit/config.toml"), nil
 }
 
-// ResolveConfigPath returns the config path from a --config flag, the
-// FORGIT_CONFIG environment variable, or the default location, in that order.
 func ResolveConfigPath(flagValue string) (string, error) {
 	if flagValue != "" {
 		return flagValue, nil
@@ -126,7 +124,11 @@ func LoadConfig(path string) (Config, error) {
 func (c Config) Validate() error {
 	for _, i := range c.Instances {
 		if i.Driver != "" && !knownDrivers[i.Driver] {
-			return fmt.Errorf("instance %q: unknown driver %q (must be one of github, gitlab, forgejo, sourcehut, bitbucket)", i.Name, i.Driver)
+			return fmt.Errorf(
+				"instance %q: unknown driver %q (must be one of github, gitlab, forgejo, sourcehut, bitbucket)",
+				i.Name,
+				i.Driver,
+			)
 		}
 	}
 	return nil
@@ -181,7 +183,12 @@ func resolveToken(token string) (string, error) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("evaluating token command %q: %w (stderr: %q)", token, err, stderr.String())
+		return "", fmt.Errorf(
+			"evaluating token command %q: %w (stderr: %q)",
+			token,
+			err,
+			stderr.String(),
+		)
 	}
 	return strings.TrimSpace(stdout.String()), nil
 }
@@ -247,8 +254,23 @@ func (c Config) All() []Instance {
 	add(Instance{Type: "github", Name: "github", Token: c.GitHub.Token})
 	add(Instance{Type: "gitlab", Name: "gitlab", Token: c.GitLab.Token, URL: c.GitLab.URL})
 	add(Instance{Type: "forgejo", Name: "forgejo", Token: c.Forgejo.Token, URL: c.Forgejo.URL})
-	add(Instance{Type: "sourcehut", Name: "sourcehut", Token: c.SourceHut.Token, Username: c.SourceHut.Username})
-	add(Instance{Type: "bitbucket", Name: "bitbucket", Token: c.Bitbucket.Token, Username: c.Bitbucket.Username, Workspace: c.Bitbucket.Workspace})
+	add(
+		Instance{
+			Type:     "sourcehut",
+			Name:     "sourcehut",
+			Token:    c.SourceHut.Token,
+			Username: c.SourceHut.Username,
+		},
+	)
+	add(
+		Instance{
+			Type:      "bitbucket",
+			Name:      "bitbucket",
+			Token:     c.Bitbucket.Token,
+			Username:  c.Bitbucket.Username,
+			Workspace: c.Bitbucket.Workspace,
+		},
+	)
 	for _, i := range c.Instances {
 		add(i)
 	}

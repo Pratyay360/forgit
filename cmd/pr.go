@@ -45,7 +45,8 @@ var prListCmd = &cobra.Command{
 }
 
 func init() {
-	prListCmd.Flags().Int("limit", 10, "repositories to scan per forge that lacks a global pull request API")
+	prListCmd.Flags().
+		Int("limit", 10, "repositories to scan per forge that lacks a global pull request API")
 	prListCmd.Flags().String("state", "open", "filter by state: open, closed, merged, all")
 }
 
@@ -184,7 +185,14 @@ func renderPRDetail(out io.Writer, pr operations.PRDetail) {
 		draft = " (draft)"
 	}
 	_, _ = fmt.Fprintf(out, "%s%s\n", pr.Title, draft)
-	_, _ = fmt.Fprintf(out, "%s #%d  %s  %s\n", pr.URL, pr.Number, pr.State, strings.ToLower(pr.Forge))
+	_, _ = fmt.Fprintf(
+		out,
+		"%s #%d  %s  %s\n",
+		pr.URL,
+		pr.Number,
+		pr.State,
+		strings.ToLower(pr.Forge),
+	)
 	if pr.Author != "" {
 		_, _ = fmt.Fprintf(out, "author: %s\n", pr.Author)
 	}
@@ -215,8 +223,10 @@ func init() {
 	registerTargetFlags(prCreateCmd)
 	prCreateCmd.Flags().String("base", "", "base branch; defaults to the repository default")
 	prCreateCmd.Flags().String("head", "", "head branch; defaults to the current branch")
-	prCreateCmd.Flags().String("body", "", "pull request body; use $EDITOR for an interactive edit (or pipe stdin when set to -)")
-	prCreateCmd.Flags().StringSlice("labels", nil, "label names to apply (forges that ignore labels do so silently)")
+	prCreateCmd.Flags().
+		String("body", "", "pull request body; use $EDITOR for an interactive edit (or pipe stdin when set to -)")
+	prCreateCmd.Flags().
+		StringSlice("labels", nil, "label names to apply (forges that ignore labels do so silently)")
 	prCreateCmd.Flags().Bool("draft", false, "create as a draft pull request")
 }
 
@@ -274,10 +284,14 @@ adds a temporary git remote pointing at the fork before fetching.`,
 
 func init() {
 	registerTargetFlags(prCheckoutCmd)
-	prCheckoutCmd.Flags().Bool("detach", false, "check out the head commit without creating a branch")
-	prCheckoutCmd.Flags().Bool("force", false, "reset an existing local branch to the pull request head")
-	prCheckoutCmd.Flags().String("remote", "", "local git remote to fetch from (default: the local repo's remote, or 'origin')")
-	prCheckoutCmd.Flags().String("branch", "", "local branch name to create (default: forge-specific naming)")
+	prCheckoutCmd.Flags().
+		Bool("detach", false, "check out the head commit without creating a branch")
+	prCheckoutCmd.Flags().
+		Bool("force", false, "reset an existing local branch to the pull request head")
+	prCheckoutCmd.Flags().
+		String("remote", "", "local git remote to fetch from (default: the local repo's remote, or 'origin')")
+	prCheckoutCmd.Flags().
+		String("branch", "", "local branch name to create (default: forge-specific naming)")
 }
 
 func runPRCheckout(cmd *cobra.Command, args []string) error {
@@ -502,7 +516,8 @@ var prMergeCmd = &cobra.Command{
 
 func init() {
 	registerTargetFlags(prMergeCmd)
-	prMergeCmd.Flags().String("method", "", "merge method: merge, squash, rebase (only where the forge accepts per-merge overrides)")
+	prMergeCmd.Flags().
+		String("method", "", "merge method: merge, squash, rebase (only where the forge accepts per-merge overrides)")
 	prMergeCmd.Flags().Bool("delete-branch", false, "delete the head branch after the merge")
 	prMergeCmd.Flags().String("subject", "", "commit title to use for the merge commit")
 	prMergeCmd.Flags().String("body", "", "commit message body for the merge commit")

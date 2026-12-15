@@ -56,7 +56,12 @@ func (c *Client) Create(ctx context.Context, in GistInput) (Gist, error) {
 		return Gist{}, fmt.Errorf("marshaling gist: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.github.com/gists", strings.NewReader(string(body)))
+	req, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodPost,
+		"https://api.github.com/gists",
+		strings.NewReader(string(body)),
+	)
 	if err != nil {
 		return Gist{}, fmt.Errorf("creating request: %w", err)
 	}

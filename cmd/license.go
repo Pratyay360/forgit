@@ -1,6 +1,5 @@
 /*
 Copyright © 2026 Pratyay360
-
 */
 package cmd
 

@@ -54,13 +54,6 @@ type IssueDetail struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
-
-// FetchSpec describes how to obtain a remote ref in a local repository. Forge
-// clients return a spec rather than a ready-made ref because forges expose
-// pull request heads differently: GitHub and Forgejo publish a stable
-// refs/pull/N/head namespace, GitLab publishes refs/merge-requests/N/head, and
-// Bitbucket and SourceHut have no pull request ref namespace at all, so their
-// clients resolve the head commit through the API instead.
 type FetchSpec struct {
 	// Remote is the local repository remote name to fetch from.
 	Remote string

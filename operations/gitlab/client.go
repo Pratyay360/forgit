@@ -113,7 +113,10 @@ func (c *Client) CreateRepo(ctx context.Context, in operations.RepoInput) (opera
 		// path prefixed by the group is not possible without the group id.
 		// Fall back to listing is not needed: create then move is out of
 		// scope, so surface the limitation clearly.
-		return operations.Repo{}, fmt.Errorf("gitlab: creating a project in namespace %q requires the group id; create it in your own namespace or via the web UI", in.Owner)
+		return operations.Repo{}, fmt.Errorf(
+			"gitlab: creating a project in namespace %q requires the group id; create it in your own namespace or via the web UI",
+			in.Owner,
+		)
 	}
 	project, _, err := c.inner.Projects.CreateProject(&gitlab.CreateProjectOptions{
 		Name:        &name,
@@ -134,7 +137,10 @@ func (c *Client) CreateRepo(ctx context.Context, in operations.RepoInput) (opera
 }
 
 // RenameRepo renames a project. fullName is namespace/path.
-func (c *Client) RenameRepo(ctx context.Context, fullName, newName string) (operations.Repo, error) {
+func (c *Client) RenameRepo(
+	ctx context.Context,
+	fullName, newName string,
+) (operations.Repo, error) {
 	project, _, err := c.inner.Projects.EditProject(fullName, &gitlab.EditProjectOptions{
 		Name: &newName,
 		Path: &newName,
@@ -160,12 +166,19 @@ func (c *Client) DeleteRepo(ctx context.Context, fullName string) error {
 }
 
 // SetVisibility changes a project's visibility. fullName is namespace/path.
-func (c *Client) SetVisibility(ctx context.Context, fullName string, private bool) (operations.Repo, error) {
+func (c *Client) SetVisibility(
+	ctx context.Context,
+	fullName string,
+	private bool,
+) (operations.Repo, error) {
 	vis := gitlab.PublicVisibility
 	if private {
 		vis = gitlab.PrivateVisibility
 	}
-	project, _, err := c.inner.Projects.EditProject(fullName, &gitlab.EditProjectOptions{Visibility: &vis})
+	project, _, err := c.inner.Projects.EditProject(
+		fullName,
+		&gitlab.EditProjectOptions{Visibility: &vis},
+	)
 	if err != nil {
 		return operations.Repo{}, fmt.Errorf("changing visibility: %w", err)
 	}
@@ -180,9 +193,12 @@ func (c *Client) SetVisibility(ctx context.Context, fullName string, private boo
 
 // ListRuns lists pipelines for a project. fullName is namespace/path.
 func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Run, error) {
-	pipelines, _, err := c.inner.Pipelines.ListProjectPipelines(fullName, &gitlab.ListProjectPipelinesOptions{
-		ListOptions: gitlab.ListOptions{PerPage: 100},
-	})
+	pipelines, _, err := c.inner.Pipelines.ListProjectPipelines(
+		fullName,
+		&gitlab.ListProjectPipelinesOptions{
+			ListOptions: gitlab.ListOptions{PerPage: 100},
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("listing pipelines: %w", err)
 	}
@@ -204,8 +220,14 @@ func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Ru
 
 // ListWorkflows returns ErrNotSupported: GitLab has no workflow-definition
 // concept; its pipelines are surfaced by ListRuns.
-func (c *Client) ListWorkflows(ctx context.Context, fullName string) ([]operations.Workflow, error) {
-	return nil, fmt.Errorf("%w: gitlab has no workflow definitions; see runs (pipelines)", operations.ErrNotSupported)
+func (c *Client) ListWorkflows(
+	ctx context.Context,
+	fullName string,
+) ([]operations.Workflow, error) {
+	return nil, fmt.Errorf(
+		"%w: gitlab has no workflow definitions; see runs (pipelines)",
+		operations.ErrNotSupported,
+	)
 }
 
 // ListProjects lists projects, which on GitLab are the repositories.

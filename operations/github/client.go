@@ -62,9 +62,12 @@ const maxPRRepos = 10
 
 // ListRepos returns the authenticated user's repositories.
 func (c *Client) ListRepos(ctx context.Context) ([]operations.Repo, error) {
-	repos, _, err := c.inner.Repositories.ListByAuthenticatedUser(ctx, &github.RepositoryListByAuthenticatedUserOptions{
-		ListOptions: github.ListOptions{PerPage: 100},
-	})
+	repos, _, err := c.inner.Repositories.ListByAuthenticatedUser(
+		ctx,
+		&github.RepositoryListByAuthenticatedUserOptions{
+			ListOptions: github.ListOptions{PerPage: 100},
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("listing repositories: %w", err)
 	}
@@ -105,7 +108,10 @@ func (c *Client) CreateRepo(ctx context.Context, in operations.RepoInput) (opera
 }
 
 // RenameRepo renames a repository. fullName is owner/name.
-func (c *Client) RenameRepo(ctx context.Context, fullName, newName string) (operations.Repo, error) {
+func (c *Client) RenameRepo(
+	ctx context.Context,
+	fullName, newName string,
+) (operations.Repo, error) {
 	owner, name := splitFullName(fullName)
 	repo, _, err := c.inner.Repositories.Edit(ctx, owner, name, &github.Repository{Name: &newName})
 	if err != nil {
@@ -130,9 +136,18 @@ func (c *Client) DeleteRepo(ctx context.Context, fullName string) error {
 }
 
 // SetVisibility changes whether a repository is private. fullName is owner/name.
-func (c *Client) SetVisibility(ctx context.Context, fullName string, private bool) (operations.Repo, error) {
+func (c *Client) SetVisibility(
+	ctx context.Context,
+	fullName string,
+	private bool,
+) (operations.Repo, error) {
 	owner, name := splitFullName(fullName)
-	repo, _, err := c.inner.Repositories.Edit(ctx, owner, name, &github.Repository{Private: &private})
+	repo, _, err := c.inner.Repositories.Edit(
+		ctx,
+		owner,
+		name,
+		&github.Repository{Private: &private},
+	)
 	if err != nil {
 		return operations.Repo{}, fmt.Errorf("changing visibility: %w", err)
 	}
@@ -148,9 +163,14 @@ func (c *Client) SetVisibility(ctx context.Context, fullName string, private boo
 // ListRuns lists workflow runs for a repository. fullName is owner/name.
 func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Run, error) {
 	owner, name := splitFullName(fullName)
-	runs, _, err := c.inner.Actions.ListRepositoryWorkflowRuns(ctx, owner, name, &github.ListWorkflowRunsOptions{
-		ListOptions: github.ListOptions{PerPage: 100},
-	})
+	runs, _, err := c.inner.Actions.ListRepositoryWorkflowRuns(
+		ctx,
+		owner,
+		name,
+		&github.ListWorkflowRunsOptions{
+			ListOptions: github.ListOptions{PerPage: 100},
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("listing workflow runs: %w", err)
 	}
@@ -175,9 +195,17 @@ func (c *Client) ListRuns(ctx context.Context, fullName string) ([]operations.Ru
 }
 
 // ListWorkflows lists workflow definitions for a repository.
-func (c *Client) ListWorkflows(ctx context.Context, fullName string) ([]operations.Workflow, error) {
+func (c *Client) ListWorkflows(
+	ctx context.Context,
+	fullName string,
+) ([]operations.Workflow, error) {
 	owner, name := splitFullName(fullName)
-	workflows, _, err := c.inner.Actions.ListWorkflows(ctx, owner, name, &github.ListOptions{PerPage: 100})
+	workflows, _, err := c.inner.Actions.ListWorkflows(
+		ctx,
+		owner,
+		name,
+		&github.ListOptions{PerPage: 100},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("listing workflows: %w", err)
 	}
@@ -252,9 +280,12 @@ func (c *Client) ListIssues(ctx context.Context) ([]operations.Issue, error) {
 
 // ListPRs returns open pull requests across the user's repositories.
 func (c *Client) ListPRs(ctx context.Context) ([]operations.PR, error) {
-	repos, _, err := c.inner.Repositories.ListByAuthenticatedUser(ctx, &github.RepositoryListByAuthenticatedUserOptions{
-		ListOptions: github.ListOptions{PerPage: 100},
-	})
+	repos, _, err := c.inner.Repositories.ListByAuthenticatedUser(
+		ctx,
+		&github.RepositoryListByAuthenticatedUserOptions{
+			ListOptions: github.ListOptions{PerPage: 100},
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("listing repositories: %w", err)
 	}
@@ -267,10 +298,15 @@ func (c *Client) ListPRs(ctx context.Context) ([]operations.PR, error) {
 		if r.Owner == nil || r.Name == nil {
 			continue
 		}
-		prs, _, err := c.inner.PullRequests.List(ctx, deref(r.Owner.Login), deref(r.Name), &github.PullRequestListOptions{
-			State:       "open",
-			ListOptions: github.ListOptions{PerPage: 50},
-		})
+		prs, _, err := c.inner.PullRequests.List(
+			ctx,
+			deref(r.Owner.Login),
+			deref(r.Name),
+			&github.PullRequestListOptions{
+				State:       "open",
+				ListOptions: github.ListOptions{PerPage: 50},
+			},
+		)
 		if err != nil {
 			skipped++
 			continue // skip repositories that fail; the overall command still works

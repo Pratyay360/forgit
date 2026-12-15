@@ -129,7 +129,12 @@ func (c *Client) CreatePR(ctx context.Context, in operations.PRInput) (operation
 // Bitbucket has no issue tracker, but pull request comments are available on the
 // same endpoints the retired tracker used, so comments still work.
 func (c *Client) CommentPR(ctx context.Context, repo string, number int, body string) error {
-	u := fmt.Sprintf("%s/repositories/%s/pullrequests/%d/comments", apiBase, fullNamePath(repo), number)
+	u := fmt.Sprintf(
+		"%s/repositories/%s/pullrequests/%d/comments",
+		apiBase,
+		fullNamePath(repo),
+		number,
+	)
 	if err := c.post(ctx, u, map[string]any{"content": map[string]any{"raw": body}}, nil); err != nil {
 		return fmt.Errorf("commenting on pull request: %w", err)
 	}
@@ -138,7 +143,12 @@ func (c *Client) CommentPR(ctx context.Context, repo string, number int, body st
 
 // ClosePR declines a pull request, which is Bitbucket's equivalent of closing.
 func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
-	u := fmt.Sprintf("%s/repositories/%s/pullrequests/%d/decline", apiBase, fullNamePath(repo), number)
+	u := fmt.Sprintf(
+		"%s/repositories/%s/pullrequests/%d/decline",
+		apiBase,
+		fullNamePath(repo),
+		number,
+	)
 	if err := c.post(ctx, u, nil, nil); err != nil {
 		return fmt.Errorf("closing pull request: %w", err)
 	}
@@ -150,7 +160,12 @@ func (c *Client) ClosePR(ctx context.Context, repo string, number int) error {
 // Bitbucket has no draft concept and no readiness toggle, so the draft-related
 // operations are deliberately absent: this client satisfies prWriter but not
 // prChecker, and the command layer reports that as a note.
-func (c *Client) MergePR(ctx context.Context, repo string, number int, opts operations.MergeOptions) error {
+func (c *Client) MergePR(
+	ctx context.Context,
+	repo string,
+	number int,
+	opts operations.MergeOptions,
+) error {
 	payload := map[string]any{
 		"close_source_branch": opts.DeleteBranch,
 	}
@@ -165,7 +180,12 @@ func (c *Client) MergePR(ctx context.Context, repo string, number int, opts oper
 		payload["merge_strategy"] = "squash"
 	}
 
-	u := fmt.Sprintf("%s/repositories/%s/pullrequests/%d/merge", apiBase, fullNamePath(repo), number)
+	u := fmt.Sprintf(
+		"%s/repositories/%s/pullrequests/%d/merge",
+		apiBase,
+		fullNamePath(repo),
+		number,
+	)
 	if err := c.post(ctx, u, payload, nil); err != nil {
 		return fmt.Errorf("merging pull request: %w", err)
 	}
@@ -197,7 +217,11 @@ func (c *Client) PRDiff(ctx context.Context, repo string, number int) (string, e
 // pull request opened from a fork the branch exists solely on the fork, so the
 // spec points at the fork's clone URL under a distinct remote name and the
 // caller adds that remote before fetching.
-func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operations.FetchSpec, error) {
+func (c *Client) FetchSpec(
+	ctx context.Context,
+	repo string,
+	number int,
+) (operations.FetchSpec, error) {
 	pr, err := c.GetPR(ctx, repo, number)
 	if err != nil {
 		return operations.FetchSpec{}, err
@@ -224,7 +248,10 @@ func (c *Client) FetchSpec(ctx context.Context, repo string, number int) (operat
 			// to add the fork as a remote.
 			return operations.FetchSpec{}, fmt.Errorf(
 				"pull request %d comes from the %s workspace; add that fork as a git remote (for example: git remote add fork https://bitbucket.org/%s/<repo>.git) and pass --remote fork",
-				number, pr.HeadOwner, pr.HeadOwner)
+				number,
+				pr.HeadOwner,
+				pr.HeadOwner,
+			)
 		}
 		forkURL, err := c.forkRemoteURL(ctx, pr.HeadOwner, forkRepo)
 		if err != nil {
@@ -253,7 +280,12 @@ func branchName(pr operations.PRDetail) string {
 // exists there.
 func (c *Client) forkRemoteURL(ctx context.Context, workspace, repoSlug string) (string, error) {
 	var body repoItem
-	u := fmt.Sprintf("%s/repositories/%s/%s", apiBase, url.PathEscape(workspace), url.PathEscape(repoSlug))
+	u := fmt.Sprintf(
+		"%s/repositories/%s/%s",
+		apiBase,
+		url.PathEscape(workspace),
+		url.PathEscape(repoSlug),
+	)
 	if err := c.get(ctx, u, &body); err != nil {
 		return "", err
 	}

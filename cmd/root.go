@@ -47,5 +47,6 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().String("config", "", "path to the forgit config file (default ~/.config/forgit/config.toml)")
+	rootCmd.PersistentFlags().
+		String("config", "", "path to the forgit config file (default ~/.config/forgit/config.toml)")
 }

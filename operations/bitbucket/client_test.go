@@ -13,13 +13,27 @@ import (
 
 func TestApiErrorHints(t *testing.T) {
 	// Scopes error hint
-	err := apiError(http.MethodGet, "https://api.bitbucket.org/2.0/repositories", "401 Unauthorized", []byte(`{"type":"error","error":{"message":"API Token provided has no Bitbucket scopes."}}`))
+	err := apiError(
+		http.MethodGet,
+		"https://api.bitbucket.org/2.0/repositories",
+		"401 Unauthorized",
+		[]byte(
+			`{"type":"error","error":{"message":"API Token provided has no Bitbucket scopes."}}`,
+		),
+	)
 	if !strings.Contains(err.Error(), "your Atlassian API token needs Bitbucket scopes") {
 		t.Errorf("expected scopes hint in error, got: %v", err)
 	}
 
 	// Basic auth email hint
-	err = apiError(http.MethodGet, "https://api.bitbucket.org/2.0/user", "401 Unauthorized", []byte(`{"type":"error","error":{"message":"API token must be used with an atlassian registered email"}}`))
+	err = apiError(
+		http.MethodGet,
+		"https://api.bitbucket.org/2.0/user",
+		"401 Unauthorized",
+		[]byte(
+			`{"type":"error","error":{"message":"API token must be used with an atlassian registered email"}}`,
+		),
+	)
 	if !strings.Contains(err.Error(), "API tokens/app passwords need Basic auth") {
 		t.Errorf("expected basic auth hint in error, got: %v", err)
 	}
@@ -88,7 +102,8 @@ func TestWorkspacesNeverUsesEmail(t *testing.T) {
 		if r.URL.Path == "/user/permissions/workspaces" {
 			// Workspace permissions call fails (e.g. 403 or 401)
 			w.WriteHeader(http.StatusForbidden)
-			_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"message": "Forbidden"}})
+			_ = json.NewEncoder(w).
+				Encode(map[string]any{"error": map[string]any{"message": "Forbidden"}})
 			return
 		}
 		if r.URL.Path == "/user" {
@@ -150,7 +165,9 @@ func TestGetPRAndDiff(t *testing.T) {
 					"branch": map[string]any{"name": "main"},
 				},
 				"links": map[string]any{
-					"html": map[string]any{"href": "https://bitbucket.org/myws/repo1/pull-requests/42"},
+					"html": map[string]any{
+						"href": "https://bitbucket.org/myws/repo1/pull-requests/42",
+					},
 					"diff": map[string]any{"href": srv.URL + "/diff/42"},
 				},
 			}
@@ -177,7 +194,8 @@ func TestGetPRAndDiff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected GetPR err: %v", err)
 	}
-	if pr.Number != 42 || pr.Title != "Fix bug" || pr.HeadBranch != "feature" || pr.BaseBranch != "main" {
+	if pr.Number != 42 || pr.Title != "Fix bug" || pr.HeadBranch != "feature" ||
+		pr.BaseBranch != "main" {
 		t.Errorf("unexpected pr detail: %+v", pr)
 	}
 
