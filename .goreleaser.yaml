@@ -155,6 +155,12 @@ winget:
       owner: Pratyay360
       name: winget-pkgs
       branch: forgit
+      # pull_request:
+        # enabled: true
+        # base:
+          # owner: microsoft
+          # name: winget-pkgs
+          # branch: master
 
 
 release:
