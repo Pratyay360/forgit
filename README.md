@@ -48,6 +48,11 @@ scoop bucket add pratyay360 https://github.com/Pratyay360/scoop-bucket
 scoop install pratyay360/forgit
 ```
 
+```bash
+curl -sSL https://raw.githubusercontent.com/Pratyay360/forgit/refs/heads/main/install.sh | sh
+```
+
+
 ### WinGet
 
 ```powershell
